@@ -793,19 +793,21 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     # across two inference stacks, so it was cut from the results and now appears in
     # the limitations as an open question; advertising it here contradicted that.
     contributions = (
-        "This paper contributes: (1) an architecture whose decision path contains no "
-        "language model, so a decision is never a model’s prediction — the residual "
-        "errors come instead from question understanding and from the rule base, 25 "
-        "wrong definite answers on the test split; (2) a four-valued verification layer "
-        "separating supported, contradicted, unverified and not-checkable, so missing "
-        "evidence is never read as refutation, above a three-valued rule engine; (3) a "
-        "controlled evaluation on 510 questions across ten generated enterprise worlds, "
-        "with a frozen test split and a confirmatory split scored once; (4) seven "
-        "ablations isolating verification, three-valued reasoning, policy versioning, "
-        "statement trust, authorization, numeric checking and kind agreement; and (5) "
-        "an error analysis of a failure the aggregate metrics conceal, in which "
-        "questions outside the rule base are answered confidently because verification "
-        "establishes support, not relevance.")
+        "This paper makes five contributions. The first is an architecture whose "
+        "decision path contains no language model, so a decision is never a "
+        "model’s prediction. Its residual errors come instead from question "
+        "understanding and from the rule base, and amount to 25 wrong definite "
+        "answers on the test split. The second is a four-valued verification layer "
+        "separating supported, contradicted, unverified and not-checkable, so that "
+        "missing evidence is never read as refutation. It sits above a three-valued "
+        "rule engine, and the two logics are distinct. The remaining three are a "
+        "controlled evaluation on 510 questions across ten generated enterprise "
+        "worlds, with a frozen test split and a confirmatory split scored once; "
+        "seven ablations isolating verification, three-valued reasoning, policy "
+        "versioning, statement trust, authorization, numeric checking and kind "
+        "agreement; and an error analysis of a failure the aggregate metrics "
+        "conceal, in which questions outside the rule base are answered confidently "
+        "because verification establishes support, not relevance.")
     if fb:
         contributions += (
             " A sixth is a second study in the opposite regime, where a language model "
@@ -814,12 +816,12 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
             "it removes and the coverage that removal costs.")
     doc.p(contributions)
     doc.p("Every figure in this paper is read from a stored per-question record and "
-          "every table generated from those files rather than transcribed.")
+          "every table generated from those files, none of them transcribed.")
 
     # ---- II. Related Work ----
     doc.h1("Related Work")
     doc.p("Hallucination is surveyed by Ji et al. [1] and Huang et al. [2], who "
-          "separate faithfulness from factuality failures; our target is narrower, a "
+          "separate faithfulness from factuality failures. Our target is narrower, a "
           "decision stated without entailment from the governing rule. "
           "Retrieval-augmented generation [3] supplies evidence but leaves inference to "
           "the model. Self-RAG [4] learns to retrieve and critique; "
@@ -879,15 +881,15 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     doc.p("A 33M-parameter bge-small encoder [17], run locally through ONNX, maps the "
           "question to a goal, the records it refers to and any facts it states, "
           "validated against the schema’s own declarations so that an interpretation "
-          "naming a goal that does not exist is rejected rather than carried "
-          "forward.")
+          "naming a goal that does not exist is rejected before it reaches the "
+          "reasoner.")
 
     doc.h2("Three-Valued Symbolic Reasoning")
     doc.p("Rules are evaluated under Kleene strong three-valued logic [15]: a fact the "
           "company has no record of is unknown, not false, where a two-valued engine "
           "answers “no, you are not eligible” when the truthful answer is “nobody "
           "recorded whether you are”. The reasoner resolves the policy version in force "
-          "on the case’s own date rather than the newest and reads records through an "
+          "on the case’s own date, not the newest, and reads records through an "
           "authorized view, so a rule consults only facts the asker may see.")
 
     doc.h2("The Evidence Gate")
@@ -944,8 +946,8 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     # stable as the heading. It points at the limitation that states the authorship.
     doc.p("Cases are generated over synthetic enterprise worlds, each with its own "
           "catalogue, staff, policy history and records, with gold answers from a "
-          "reference oracle independent of the system under test — a separate "
-          "implementation, not an independent author (Section XII). All systems see "
+          "reference oracle independent of the system under test, a separate "
+          "implementation rather than an independent author (Section XII). All systems see "
           "the same questions, corpus and authorization context, and every "
           "language-model system in a run uses the same model.")
     doc.p("Size of the formalization. The rule base declares 13 entity types, 17 goals "
@@ -965,8 +967,8 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           "before ranking, top 6 above cosine 0.45; LLM + RAG + rules also places the "
           "governing rule text in the prompt, and Extractive RAG quotes the top passage "
           "with no generator. Every baseline gets the same JSON reply schema with "
-          "explicit refusal and hedging options — needs_more_information, "
-          "ask_which_record, not_covered, not_permitted — so a baseline that abstains "
+          "explicit refusal and hedging options (needs_more_information, "
+          "ask_which_record, not_covered, not_permitted), so a baseline that abstains "
           "is following its instructions, not failing to parse. The system, generators, "
           "oracle, frozen splits, per-question records and the scripts building every "
           "table and figure here are at github.com/A-Pravin02/praxis-neurosymbolic, "
@@ -975,7 +977,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     doc.h1("Evaluation Metrics")
     doc.p("Denominators differ between metrics, which is why the figures can look "
           "incompatible and are not. Let N be all cases in a split, A the answerable "
-          "ones — gold kind a decision, a value or a result — and D the subset of A "
+          "ones, whose gold kind is a decision, a value or a result, and D the subset of A "
           "answered definitely. Accuracy and hallucination are over N, coverage is "
           "|D|/|A| and selective accuracy is correctness over D, so conditional, "
           "denied and not-covered cases are excluded from coverage but included in "
@@ -994,9 +996,9 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           "record the asker may not see. Coverage and selective accuracy are always "
           "reported together, because a system can buy high selective accuracy by "
           "refusing hard questions. Intervals are 95% bootstrap percentile intervals "
-          "over questions; paired comparisons use the exact McNemar test [19], testing "
+          "over questions. Paired comparisons use the exact McNemar test [19], testing "
           "the discordant pairs two-sided against Binomial(n, 1/2), the exact tail "
-          "rather than the chi-square approximation because those counts are small.")
+          "instead of the chi-square approximation, because those counts are small.")
 
     # ---- VI. Results ----
     doc.h1("Results")
@@ -1083,7 +1085,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"[{rules_gap_ci[0]:.3f}, {rules_gap_ci[1]:.3f}], correct where the baseline "
           f"is not on {rules_only_a} questions against {rules_only_b} the other way "
           f"(exact McNemar, p = {rules_p:.1g}). Against retrieval without the rules the "
-          f"gap is larger — {num(rag_acc)} and {num(rag_hal)} — but part of it is the "
+          f"gap is larger, {num(rag_acc)} and {num(rag_hal)}, but part of it is the "
           f"rules, not the architecture, so it is not the claim we make.")
     doc.p(f"RQ2. The reduction is not bought with abstention: PRAXIS covers "
           f"{num(ns_cov)} of answerable questions against "
@@ -1094,12 +1096,12 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"{num(T('rag_extractive','accuracy')[0])} accuracy at "
           f"{num(T('rag_extractive','hallucination_rate')[0])} hallucination and "
           f"{num(T('rag_extractive','coverage')[0])} coverage, because it never commits "
-          f"to a decision — the low hallucination rate is silence, not reliability, "
+          f"to a decision. Its low hallucination rate is silence, not reliability, "
           f"which is the reading the coverage column exists to prevent. Confining the "
           f"model to semantic parsing, with the decision still symbolic, gives the "
           f"strongest configuration: {num(pa_acc, pa_acc_ci)} accuracy at "
           f"{num(pa_hal, pa_hal_ci)} hallucination, {num(pa_cov)} coverage and "
-          f"{num(pa_sel)} selective accuracy — of the questions it commits to, none is "
+          f"{num(pa_sel)} selective accuracy. Of the questions it commits to, none is "
           f"wrong. Section IX examines how far that survives.")
 
     # ---- VII. Ablations ----
@@ -1152,13 +1154,13 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"{abs(ns_acc - T('ns_latest_version','accuracy')[0]):.3f} "
           f"(p = {_sig('ns_latest_version')[0]:.3g}) when the newest policy is applied "
           "to every case regardless of date. Authorization costs more accuracy than "
-          f"either — {abs(ns_acc - T('ns_no_authorization','accuracy')[0]):.3f}, "
-          f"p = {_sig('ns_no_authorization')[0]:.3g} — and that is the smaller half of "
+          f"either, at {abs(ns_acc - T('ns_no_authorization','accuracy')[0]):.3f} "
+          f"(p = {_sig('ns_no_authorization')[0]:.3g}), and that is the smaller half of "
           "what it does: the disclosure rate rises from "
           f"{num(T('neurosymbolic','leak_rate')[0])} to "
           f"{num(T('ns_no_authorization','leak_rate')[0])}, so the unauthorized "
           "reasoner answers slightly worse and reveals 13 of the 15 protected records "
-          "while doing it; an accuracy-only evaluation would miss the second.")
+          "while doing it. An accuracy-only evaluation would miss the second.")
 
     # Two rows of this table still read as refutations at a glance, and the columns
     # that answer them are now in it. The prose says what the columns mean.
@@ -1176,7 +1178,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"Letting the asker’s statements override records lowers hallucination to "
           f"{num(ts_hal)}, well below the full system, while coverage falls from "
           f"{num(ns_cov)} to {num(ts_cov)} and accuracy drops significantly "
-          f"(p = {ts_p:.3g}) — this paper’s own warning turned on itself, since that "
+          f"(p = {ts_p:.3g}). That is this paper’s own warning turned on itself, since that "
           f"configuration abstains its way to the better rate. Removing the numeric "
           f"grounding check changes nothing, for the same reason the gate does not: "
           f"both police prose, and the default configuration writes none.")
@@ -1191,7 +1193,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           "structured outcomes and cannot see the gate at all, since the default "
           "configuration renders conclusions deterministically and the gate acts only "
           "on prose. The experiment here is text-level. It holds everything else "
-          "fixed — the same 255 questions, model, retrieval and prompts, with the "
+          "fixed: the same 255 questions, model, retrieval and prompts, with the "
           "model writing the final wording in both arms and verification on in one and "
           "off in the other. Reaching the switch proved harder than expected, and the "
           "difficulty is itself a result: the guard is layered across the realizer, the "
@@ -1203,13 +1205,13 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"{gate['differ']} of {gate['cases']} cases. Answers stating a figure the "
           f"evidence does not support rise from {gate['gated_unsupported']} to "
           f"{gate['ablated_unsupported']}, and that difference is not established "
-          f"— the arms differ on only {gate['discordant']} questions in this "
-          f"respect, an exact McNemar p of {gate['p_value']:.2g} — so we do not "
+          f"(the arms differ on only {gate['discordant']} questions in this "
+          f"respect, an exact McNemar p of {gate['p_value']:.2g}), so we do not "
           f"claim the count as a measured effect. What the experiment shows is "
           f"qualitative and specific: on one case the gated system answers with the "
           f"recommended resolution and its grounds, while the ablated system abandons "
           f"the conclusion for generic boilerplate carrying a figure found nowhere in "
-          f"the evidence; establishing the rate needs a larger prose-bearing split. "
+          f"the evidence. Establishing the rate needs a larger prose-bearing split. "
           f"Every decision-level metric is meanwhile identical in both arms, which "
           f"locates what the benchmark can see: the scorer grades the structured "
           f"decision, fixed by the symbolic layer before any model writes a word. The "
@@ -1280,7 +1282,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
         # column was the only thing it added - recoverable by division, and indicative
         # at best on 15 to 45 cases. The weakest categories are named here instead.
         weakest = ", ".join(f"{c} {a:.3f} on n = {cnt}" for c, cnt, a in cats[:3])
-        doc.p(f"Accuracy is uneven across the ten categories (sizes in Section V); "
+        doc.p(f"Accuracy is uneven across the ten categories (sizes in Section V). "
               f"the weakest three are {weakest}.")
     # Previously this section discussed not_covered and nothing else, which is 15 of
     # 52 errors. Naming where the other 37 come from changes what the reader takes the
@@ -1298,10 +1300,10 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"paraphrased questions, is the encoder: the question is in scope but its "
           f"wording moves far enough from the goal’s own phrasing that "
           f"nearest-neighbour selection lands on a different goal. The "
-          f"{err['recommendation']} recommendation errors are the rule base instead — "
+          f"{err['recommendation']} recommendation errors are the rule base instead. "
           f"choosing among six remedies needs more of the policy than the rules "
-          f"encode, and the system commits to the wrong one rather than abstaining. "
-          f"Both are addressable without new architecture; the third is not.")
+          f"encode, and the system commits to the wrong one instead of abstaining. "
+          f"Both are addressable without new architecture. The third is not.")
     # Three paragraphs here stated the mechanism, then its consequence, then the
     # remedy, each opening by restating the one before. One paragraph, same content.
     doc.p("The aggregate also conceals a complete failure. On the fifteen questions no "
@@ -1310,7 +1312,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           "answered that a replacement was not available. Understanding maps an "
           "out-of-scope question onto the nearest in-scope goal and the system answers "
           "that question correctly, citing real clauses and records, so the gate cannot "
-          "intervene — every check passes and no unsupported number appears in any of "
+          "intervene, because every check passes and no unsupported number appears in any of "
           "the fifteen. Verification establishes that a claim follows from evidence, "
           "not that it answers the question asked. An out-of-scope question is not "
           "unsupportable but answerable about something else, and the grounding makes "
@@ -1335,8 +1337,8 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
         # comparison with its sample sizes, interval and test all remain. What went is
         # restatement - a table that repeated four numbers Table V already carries, and
         # prose that re-described the counts beside it.
-        doc.p(f"The first study removes the language model from the decision; this one "
-              f"puts it back in the hardest form — a model whose knowledge comes wholly "
+        doc.p(f"The first study removes the language model from the decision. This one "
+              f"puts it back in the hardest form, a model whose knowledge comes wholly "
               f"from a corpus we control, generating freely, with the symbolic layer "
               f"deciding what reaches the reader. It tests the gate, not the generator. "
               f"The source is {fb.get('source_goals', 3637)} FIFA World Cup goals from "
@@ -1344,7 +1346,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
               f"keeps the comparison honest: the rows are verbalised into a training "
               f"corpus, loaded as a typed knowledge graph, and used to generate "
               f"evaluation prompts, so generator and verifier are grounded in the same "
-              f"facts. The split is by match rather than by row, 137 withheld entire, "
+              f"facts. The split is by match, not by row, with 137 withheld entire, "
               f"and leakage is checked on (fixture, tournament) pairs rather than "
               f"names, since fixtures recur; no evaluated fixture appears in "
               f"training.")
@@ -1355,30 +1357,30 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
         # overfit, which is not the same thing as retaining the facts.
         doc.p(f"The model is nanoGPT [20], unmodified, at {params/1e6:.1f}M parameters "
               f"(4 layers, 4 heads, width 256, vocabulary {corpus['vocab_size']}), "
-              f"trained from random initialization on one consumer GPU; initial loss "
+              f"trained from random initialization on one consumer GPU. Initial loss was "
               f"8.454 against ln(4096) = 8.318, minimum-validation checkpoint "
               f"{fb['best_val_loss']:.4f}. The sizing bounds every claim about it: "
               f"{tokens:,} tokens against {params/1e6:.1f}M parameters is "
               f"{tokens/params:.3f} tokens per parameter, two orders of magnitude below "
               f"compute-optimal. It overfits without thereby retaining the facts, no "
               f"configuration avoids that at this scale, and a stronger generator would "
-              f"make the test easier rather than more informative.")
+              f"make the test easier without making it more informative.")
         doc.p(f"Generated text is split into sentences, each matched against the "
               f"corpus’s phrasings to yield a typed claim: a goal event, a player’s "
-              f"tournament total, or a match total. Rule checks need no lookup — a goal "
-              f"in the first half at minute 68 is impossible whatever the records say — "
+              f"tournament total, or a match total. Rule checks need no lookup, since a goal "
+              f"in the first half at minute 68 is impossible whatever the records say, "
               f"while graph checks ask whether the goal is on record. Verdicts are "
               f"four-valued: a claim about a player or match the records do not contain "
               f"is UNVERIFIED rather than CONTRADICTED, since the graph is incomplete "
               f"and absence is not refutation. Extraction covers "
               f"{s2['extraction']*100:.1f}% of {s2['sentences']:,} generated sentences, "
-              f"{s2['unparseable']} being unparseable; the rest are reported as not "
-              f"checkable rather than guessed at. Of the typed claims "
+              f"{s2['unparseable']} being unparseable. The rest are reported as not "
+              f"checkable, not guessed at. Of the typed claims "
               f"{s2['supported']:,} were supported, {s2['refuted']:,} refuted and "
               f"{s2['unverified']} unverifiable; the "
               f"{fb.get('truncated_fragments_discarded',0)} fragments severed by the "
               f"fixed {fb['sampling']['max_new_tokens']}-token budget are discarded "
-              f"rather than counted against the model, one per generation.")
+              f"and not counted against the model, one per generation.")
 
         rows = [["SLM only",
                  f"{s2['checkable']:,}", f"{s2['refuted']:,}", f"{s2['unverified']:,}",
@@ -1392,7 +1394,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
         doc.table(["System", "Released", "Refut.", "Unver.", "Ref. rate", "Cov."],
                   rows, widths=[0.78, 0.52, 0.46, 0.46, 0.60, 0.46], caption=
                   f"TABLE IV. {fb['prompts']} prompts, {s2['checkable']:,} checkable "
-                  f"claims. SLM only releases every claim; SLM + gate releases only "
+                  f"claims. SLM only releases every claim, SLM + gate only "
                   f"what the graph confirms. Both read the same generations, so the "
                   f"gate changes only what is released. Refuted and unverifiable are "
                   f"kept apart because the graph is incomplete: a claim it has no "
@@ -1414,7 +1416,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
                      "match_total": "match total"}
             parts = [f"{label.get(k, k)} {r:.3f} [{lo:.3f}, {hi:.3f}] (n = {cnt})"
                      for k, cnt, r, u, (lo, hi) in s2["kinds"]]
-            doc.p("The gate discriminates by claim type rather than rubber-stamping. "
+            doc.p("The gate discriminates by claim type instead of rubber-stamping. "
                   "Refuted-claim rates with 95% bootstrap intervals, unverifiable "
                   "claims counted apart: " + "; ".join(parts) + ". The match-total "
                   "rate rests on the fewest claims, hence its wider interval.")
@@ -1428,7 +1430,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
         doc.p(f"The gated rate of 0.000 is near-tautological and is not the finding, "
               f"since the gate releases only what the graph confirms. The informative "
               f"quantities are the base refuted rate of {num(s2['refuted_rate'])} and "
-              f"the {num(s2['withheld'])} of checkable claims withholding costs — the "
+              f"the {num(s2['withheld'])} of checkable claims withholding costs: the "
               f"refuted ones plus a further {num(s2['unverified_rate'])} the graph "
               f"cannot confirm either way. Verification buys soundness with silence, "
               f"and pays for part of that silence with claims that may well be true. "
@@ -1463,7 +1465,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     # now together.
     doc.bullet("Scope. Results come from generated worlds with oracle gold answers, "
                "not real customer traffic, in a single domain whose governing rules can "
-               "be written down; English only, one item per order. Both studies verify "
+               "be written down, in English only, one item per order. Both studies verify "
                "claims against a curated knowledge base, so neither speaks to "
                "open-domain factuality, where no such base exists to consult.")
     doc.bullet("Transfer and authorship. Perfect selective accuracy does not "
@@ -1502,7 +1504,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"to audit itself, reduced hallucination from {num(rules_hal)} to "
           f"{num(ns_hal)} against a model given the same corpus and rules, and from "
           f"{num(rag_hal)} against retrieval alone, while raising coverage from "
-          f"{num(T('llm_rag_rules','coverage')[0])} to {num(ns_cov)} — not, therefore, "
+          f"{num(T('llm_rag_rules','coverage')[0])} to {num(ns_cov)}. The reduction is not "
           f"an artefact of refusing difficult questions.")
     doc.p(f"Three findings temper this. The comparison that matters is against a model "
           f"given the same rules, where the gain is {rules_gap:+.3f} accuracy "
@@ -1512,7 +1514,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"over embedding understanding is not established there (p = 0.07), so no "
           f"claim of perfect reliability survives the confirmatory split. And the "
           f"LLM-free configuration does not recognise questions its rule base does not "
-          f"cover — 0 abstentions on 15 — a failure verification is "
+          f"cover, abstaining on 0 of 15, a failure verification is "
           f"structurally unable to catch, because relevance is not support.")
     doc.p("Future work: a relevance gate for the LLM-free configuration, which needs "
           "goal selection to have a null option it lacks; an independently authored "
