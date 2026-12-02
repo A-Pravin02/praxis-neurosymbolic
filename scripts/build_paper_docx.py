@@ -760,20 +760,21 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
 
     # ---- I. Introduction ----
     doc.h1("Introduction")
-    doc.p("Language models now answer questions that carry consequences: whether a "
-          "refund is owed, which policy version governs a dispute, how much a traveller "
-          "may reclaim. Retrieval-augmented generation grounds such answers in "
-          "documents, but grounding is not entailment: a model handed the right clause "
-          "can still state a conclusion the clause does not license, fluently enough "
-          "that a reader has no signal to distrust it.")
-    doc.p(f"The common remedies keep the model as the authority: self-consistency "
-          f"sampling [16], self-critique and chain-of-verification all ask it to audit "
-          f"its own output. That is a weak defence — asking a 7B model to check its own "
-          f"retrieval-grounded draft moved accuracy from {num(rag_acc)} to "
-          f"{num(sc_acc)} and hallucination from {num(rag_hal)} to {num(sc_hal)}, far "
-          f"smaller than the error it is meant to remove.")
-    doc.p("PRAXIS takes the opposite position. The model is a language engine, never a "
-          "truth engine: it may interpret a question and phrase a conclusion, but never "
+    doc.p("Language models now answer questions that carry consequences. Whether a "
+          "refund is owed, which policy version governs a dispute, how much a "
+          "traveller may reclaim: retrieval-augmented generation grounds such answers "
+          "in documents. But grounding is not entailment. Handed the right clause, a "
+          "model can still state a conclusion that clause does not license, and it "
+          "does so fluently enough that a reader has no signal to distrust it.")
+    doc.p(f"Because the common remedies keep the model as the authority, they inherit "
+          f"its blind spots: self-consistency sampling [16], self-critique and "
+          f"chain-of-verification all ask it to audit its own output. We find this a "
+          f"weak defence. Asking a 7B model to check its own retrieval-grounded draft "
+          f"moved accuracy from {num(rag_acc)} to {num(sc_acc)} and hallucination from "
+          f"{num(rag_hal)} to {num(sc_hal)}, far smaller than the error it is meant to "
+          f"remove.")
+    doc.p("PRAXIS takes the opposite position. Treated as a language engine and never a "
+          "truth engine, the model may interpret a question and phrase a conclusion, but never "
           "establishes one. Between those points sits deterministic, replayable code — "
           "a typed knowledge graph, a three-valued reasoner over versioned rules, and "
           "an evidence gate that withholds any answer failing its checks. In the "
@@ -793,14 +794,14 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     # across two inference stacks, so it was cut from the results and now appears in
     # the limitations as an open question; advertising it here contradicted that.
     contributions = (
-        "This paper makes five contributions. The first is an architecture whose "
+        "This paper makes five contributions. First is an architecture whose "
         "decision path contains no language model, so a decision is never a "
         "model’s prediction. Its residual errors come instead from question "
         "understanding and from the rule base, and amount to 25 wrong definite "
-        "answers on the test split. The second is a four-valued verification layer "
+        "answers on the test split. Second, a four-valued verification layer "
         "separating supported, contradicted, unverified and not-checkable, so that "
         "missing evidence is never read as refutation. It sits above a three-valued "
-        "rule engine, and the two logics are distinct. The remaining three are a "
+        "rule engine, and the two logics are distinct. Remaining are a "
         "controlled evaluation on 510 questions across ten generated enterprise "
         "worlds, with a frozen test split and a confirmatory split scored once; "
         "seven ablations isolating verification, three-valued reasoning, policy "
@@ -879,17 +880,17 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
 
     doc.h2("Neural Understanding")
     doc.p("A 33M-parameter bge-small encoder [17], run locally through ONNX, maps the "
-          "question to a goal, the records it refers to and any facts it states, "
-          "validated against the schema’s own declarations so that an interpretation "
-          "naming a goal that does not exist is rejected before it reaches the "
-          "reasoner.")
+          "question to a goal, the records it refers to and any facts it states. "
+          "Because that output is validated against the schema’s own declarations, an "
+          "interpretation naming a goal that does not exist is rejected before it "
+          "reaches the reasoner.")
 
     doc.h2("Three-Valued Symbolic Reasoning")
     doc.p("Rules are evaluated under Kleene strong three-valued logic [15]: a fact the "
           "company has no record of is unknown, not false, where a two-valued engine "
           "answers “no, you are not eligible” when the truthful answer is “nobody "
-          "recorded whether you are”. The reasoner resolves the policy version in force "
-          "on the case’s own date, not the newest, and reads records through an "
+          "recorded whether you are”. Because a case is governed by the text in force "
+          "on its own date, the reasoner resolves that version and reads records through an "
           "authorized view, so a rule consults only facts the asker may see.")
 
     doc.h2("The Evidence Gate")
@@ -924,7 +925,7 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
               f"rendered from its own grounds: “{full['text'].splitlines()[0]}” C3 "
               f"traces each of the {full['numbers']} figures stated to a record or a "
               f"clause, so {full['unsupported_numbers']} are unsupported and C4 "
-              f"releases it. The ablation applying the newest policy to every case "
+              f"releases it. Applying the newest policy to every case, the ablation "
               f"reaches the opposite conclusion here — "
               f"“{latest['text'].splitlines()[0]}” — fluently, with a real clause, and "
               f"wrong.")
@@ -950,8 +951,8 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           "implementation rather than an independent author (Section XII). All systems see "
           "the same questions, corpus and authorization context, and every "
           "language-model system in a run uses the same model.")
-    doc.p("Size of the formalization. The rule base declares 13 entity types, 17 goals "
-          "and 2 lookups, discharged by 48 rules across 4 files, and every world is "
+    doc.p("Size of the formalization. Across 4 files, the rule base declares 13 entity types, 17 goals "
+          "and 2 lookups, discharged by 48 rules, and every world is "
           "generated against that schema, holding 138 records and 6 policy documents, "
           "one of them in two versions so that a case dated before the change is "
           "governed by the older text. Each split draws 51 questions from each of its "
@@ -1087,7 +1088,8 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"(exact McNemar, p = {rules_p:.1g}). Against retrieval without the rules the "
           f"gap is larger, {num(rag_acc)} and {num(rag_hal)}, but part of it is the "
           f"rules, not the architecture, so it is not the claim we make.")
-    doc.p(f"RQ2. The reduction is not bought with abstention: PRAXIS covers "
+    doc.p(f"RQ2. If the reduction were bought with abstention, coverage would fall. It "
+          f"does not: PRAXIS covers "
           f"{num(ns_cov)} of answerable questions against "
           f"{num(T('llm_rag_rules','coverage')[0])} for the rules-in-prompt baseline "
           f"and {num(T('llm_rag','coverage')[0])} for retrieval alone, answering more "
@@ -1146,9 +1148,9 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
     # "broadly intact" was wrong by its own table: authorization costs 0.059 accuracy,
     # more than the 0.051 the same paragraph calls real weight. The disclosure point
     # stands on its own and does not need the accuracy claim to be soft.
-    doc.p("RQ3. Three-valued reasoning carries real weight: "
-          f"treating unknown as false costs "
-          f"{abs(ns_acc - T('ns_two_valued','accuracy')[0]):.3f} accuracy "
+    doc.p("RQ3. When unknown is treated as false, three-valued reasoning shows its "
+          "weight: accuracy falls by "
+          f"{abs(ns_acc - T('ns_two_valued','accuracy')[0]):.3f} "
           f"(p = {_sig('ns_two_valued')[0]:.3g}), because the system starts denying "
           "entitlements that were merely unrecorded. Policy versioning costs "
           f"{abs(ns_acc - T('ns_latest_version','accuracy')[0]):.3f} "
@@ -1306,9 +1308,10 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
           f"Both are addressable without new architecture. The third is not.")
     # Three paragraphs here stated the mechanism, then its consequence, then the
     # remedy, each opening by restating the one before. One paragraph, same content.
-    doc.p("The aggregate also conceals a complete failure. On the fifteen questions no "
-          "policy clause covers the system abstained in none: thirteen confident "
-          "answers and two clarifications. Asked the warranty period on a product, it "
+    doc.p("The aggregate also conceals a complete failure. Of the fifteen questions no "
+          "policy clause covers, the system abstained on none, giving thirteen "
+          "confident answers and two clarifications. Asked the warranty period on a "
+          "product, it "
           "answered that a replacement was not available. Understanding maps an "
           "out-of-scope question onto the nearest in-scope goal and the system answers "
           "that question correctly, citing real clauses and records, so the gate cannot "
@@ -1365,9 +1368,10 @@ def build(doc: Doc, test: dict, confirm: dict, scale: dict,
               f"compute-optimal. It overfits without thereby retaining the facts, no "
               f"configuration avoids that at this scale, and a stronger generator would "
               f"make the test easier without making it more informative.")
-        doc.p(f"Generated text is split into sentences, each matched against the "
-              f"corpus’s phrasings to yield a typed claim: a goal event, a player’s "
-              f"tournament total, or a match total. Rule checks need no lookup, since a goal "
+        doc.p(f"We split generated text into sentences and match each against the "
+              f"corpus’s phrasings to yield a typed claim, either a goal event, a "
+              f"player’s tournament total or a match total. Rule checks need no lookup, "
+              f"since a goal "
               f"in the first half at minute 68 is impossible whatever the records say, "
               f"while graph checks ask whether the goal is on record. Verdicts are "
               f"four-valued: a claim about a player or match the records do not contain "
